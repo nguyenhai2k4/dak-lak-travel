@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { PORT } from '../server/config.ts';
+import { PORT } from '../backend/config.ts';
 import { DEFAULT_SESSION_FILE } from './client.ts';
 import { CliError, CliGlobalOptions, TransportMode } from './types.ts';
 

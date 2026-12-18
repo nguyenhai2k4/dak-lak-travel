@@ -135,36 +135,55 @@ flowchart LR
 
 ```text
 dak-lak/
-├── api/                         # Vercel serverless entrypoint (loads server/bundle/app.mjs)
+├── api/                         # Vercel serverless entrypoint (loads backend/bundle/app.mjs)
+├── backend/
+│   ├── app.ts                   # Express app setup, health check, API router & error handler
+│   ├── config.ts                # Env loading, DB/AI/Tavily/Arize configuration
+│   ├── index.ts                 # Standalone Node HTTP server entrypoint
+│   ├── middleware/              # Auth guards, rate limiter, upload middleware, error handler
+│   ├── router/                  # Express routers mounted under /api
+│   ├── controllers/             # Request handlers for auth, AI, posts, users, uploads
+│   ├── services/
+│   │   ├── auth/                # Password hashing and session token service
+│   │   ├── ai/                  # LangGraph agent, 5-phase pipeline, Gemini Decisions,
+│   │   │                        # Tavily lookup, evaluator, translator, Arize telemetry
+│   │   └── cms/                 # Post/user services and mappers
+│   ├── utils/                   # Errors, HTML sanitization, Vietnamese slugify
+│   ├── db/                      # Dual database layer (Supabase + node:sqlite) & seeders
+│   └── tests/                   # Node test suites (AI phases, follow-up, evals, CLI, markdown)
+│       └── fixtures/            # Golden test cases & Arize evaluation dataset
 ├── cli/                         # Agent-friendly bilingual CMS CLI (`npm run cms`)
 │   ├── commands/                # auth, context, media, posts, users commands
 │   └── README.md                # Detailed CLI documentation
-├── docs/                        # Design system report, prototype HTML, demo media
-├── public/                      # Static assets (logo/favicon)
+├── docs/
+│   ├── designs/                 # Design system report HTML
+│   ├── prototypes/              # Standalone HTML prototype
+│   ├── plans/                   # Design & execution plans
+│   ├── implementations/         # Architecture & codebase layout notes
+│   ├── roadmaps/                # Feature & engineering roadmaps
+│   └── media/                   # Demo media
+├── frontend/
+│   ├── assets/                  # Static public assets (logo/favicon)
+│   ├── styles/                  # Global Tailwind CSS v4 styles & theme tokens
+│   ├── layouts/                 # PublicLayout and AdminLayout
+│   ├── components/              # Shared UI components (Header, Footer, RichTextEditor, etc.)
+│   ├── features/                # Feature modules: landing/, planner/, ai/
+│   ├── pages/                   # HomePage, BlogPostPage, and admin/ portal pages
+│   ├── stores/                  # AppContext and AdminAuthContext providers
+│   ├── hooks/                   # Custom React hooks (useAppContext, useAdminAuth, useScrolled)
+│   ├── services/                # Typed frontend API clients (aiApi, cmsApi)
+│   ├── data/                    # Frontend UI i18n dictionary
+│   └── utils/                   # Clipboard, legacy fallback posts, YouTube helpers
+├── infra/
+│   ├── supabase/migrations/     # PostgreSQL schema, indexes, RLS & storage bucket SQL
+│   └── vercel/                  # Vercel deployment notes
 ├── scripts/
 │   ├── build-api.mjs            # Bundles Express server to ESM for Vercel Node 24
 │   └── run-arize-experiment.ts  # Runs LangGraph concierge over Arize eval datasets
-├── server/
-│   ├── app.ts                   # Express app setup, health check, route mounting
-│   ├── config.ts                # Env loading, DB/AI/Tavily/Arize configuration
-│   ├── db/                      # Dual database layer (Supabase + node:sqlite) & seeders
-│   ├── routes/                  # auth, publicPosts, adminPosts, adminUsers, upload, ai
-│   └── services/
-│       ├── ai/                  # LangGraph agent, 5-phase pipeline, Gemini Decisions,
-│       │                        # Tavily lookup, evaluator, translator, Arize telemetry
-│       ├── cms/                 # Post/user services and mappers
-│       └── core/                # Auth/sessions, HTML sanitization, slugify, errors
-├── src/
-│   ├── components/              # landing/, planner/, ai/, cms/, layout/
-│   ├── context/                 # Global AppContext (lang, planner state, chat, modals)
-│   ├── data/                    # Static catalog, places directory, seasons, i18n dictionary
-│   ├── pages/                   # BlogPostPage and admin/ portal pages
-│   ├── services/                # Typed frontend API clients (aiApi, cmsApi)
-│   └── utils/                   # Google Maps helpers, route metrics, YouTube, clipboard
-├── supabase/
-│   └── migrations/              # PostgreSQL schema, indexes, RLS & storage bucket SQL
-├── tests/                       # Node test suites (AI phases, follow-up, evals, CLI, markdown)
-│   └── fixtures/                # Golden test cases & Arize evaluation dataset
+├── shared/
+│   ├── types/                   # Shared TypeScript interfaces across frontend, backend & CLI
+│   ├── data/                    # Catalog, places directory, seasons & editorial seed data
+│   └── utils/                   # Pure route metrics, geo & itinerary helpers
 ├── vercel.json                  # Vercel build, function config, and SPA/API rewrites
 └── vite.config.ts               # Vite config with /api & /uploads dev proxy
 ```
@@ -194,7 +213,7 @@ Copy `.env.example` to `.env`:
 cp .env.example .env
 ```
 
-> **Zero-config local mode**: If `SUPABASE_URL` / `SUPABASE_SECRET_KEY` are omitted, the server automatically initializes and seeds a local SQLite database (`server/data/daklak.db`) and serves uploads from `server/uploads/`. If `GEMINI_API_KEY` is omitted, the AI concierge runs in deterministic local fallback mode.
+> **Zero-config local mode**: If `SUPABASE_URL` / `SUPABASE_SECRET_KEY` are omitted, the server automatically initializes and seeds a local SQLite database (`backend/data/daklak.db`) and serves uploads from `backend/uploads/`. If `GEMINI_API_KEY` is omitted, the AI concierge runs in deterministic local fallback mode.
 
 ### 3. Run the Development Servers
 
@@ -223,9 +242,9 @@ When seeding a fresh database, two default accounts are created (override via `C
 | `npm run dev:web` | Run Vite frontend dev server only |
 | `npm run dev:server` | Run Express backend with `tsx watch` only |
 | `npm run cms -- <args>` | Run the bilingual CMS CLI |
-| `npm test` | Run all unit & integration tests (`tests/*.test.ts`) |
+| `npm test` | Run all unit & integration tests (`backend/tests/*.test.ts`) |
 | `npm run eval:ai` | Run AI guardrail, golden-case, and telemetry evaluation tests |
-| `npm run build` | Type-check (`tsc -b`), build Vite SPA (`dist/`), and bundle API (`server/bundle/app.mjs`) |
+| `npm run build` | Type-check (`tsc -b`), build Vite SPA (`dist/`), and bundle API (`backend/bundle/app.mjs`) |
 | `npm run build:api` | Bundle the Express API into pure ESM for Vercel Node 24 |
 | `npm start` | Start standalone production server serving both API and `dist/` |
 | `npm run preview` | Preview built Vite frontend locally |
@@ -330,10 +349,10 @@ npm run eval:ai
 
 ### Running Arize AX Batch Experiments
 
-You can run the real LangGraph concierge against an exported Arize dataset (or `tests/fixtures/arize-eval-dataset.json`) to produce structured experiment run outputs:
+You can run the real LangGraph concierge against an exported Arize dataset (or `backend/tests/fixtures/arize-eval-dataset.json`) to produce structured experiment run outputs:
 
 ```bash
-npx tsx scripts/run-arize-experiment.ts --input tests/fixtures/arize-eval-dataset.json --output runs.json
+npx tsx scripts/run-arize-experiment.ts --input backend/tests/fixtures/arize-eval-dataset.json --output runs.json
 ```
 
 ---
@@ -342,7 +361,7 @@ npx tsx scripts/run-arize-experiment.ts --input tests/fixtures/arize-eval-datase
 
 ### 1. Provision Supabase
 
-Apply the initial migration SQL in [`supabase/migrations/20261120000000_init_daklak_schema.sql`](supabase/migrations/20261120000000_init_daklak_schema.sql) via the Supabase CLI or SQL Editor. It creates:
+Apply the initial migration SQL in [`infra/supabase/migrations/20261120000000_init_daklak_schema.sql`](infra/supabase/migrations/20261120000000_init_daklak_schema.sql) via the Supabase CLI or SQL Editor. It creates:
 - Tables: `users`, `sessions`, `posts`, `stays`, `logistics`, `place_prices`, `ai_traces`
 - Performance indexes and Row Level Security (RLS) locked down for server-side access
 - Public `uploads` Storage bucket (5 MB limit, image MIME types)
@@ -352,8 +371,8 @@ Seed data (`users`, `posts`, `stays`, `logistics`, `place_prices`) is automatica
 ### 2. Deploy to Vercel
 
 The repository is preconfigured with [`vercel.json`](vercel.json):
-- **Build Command**: `npm run build` (builds Vite static assets to `dist/` and bundles the Express app to `server/bundle/app.mjs` with Node 24 ESM compatibility)
-- **Serverless Function**: `api/index.mjs` (`maxDuration: 60`, bundling `server/bundle/**`)
+- **Build Command**: `npm run build` (builds Vite static assets to `dist/` and bundles the Express app to `backend/bundle/app.mjs` with Node 24 ESM compatibility)
+- **Serverless Function**: `api/index.mjs` (`maxDuration: 60`, bundling `backend/bundle/**`)
 - **Rewrites**: `/api/(.*)` → `/api/index`, all other routes → `/index.html`
 
 Set your production environment variables (`SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `GEMINI_API_KEY`, and optionally `TAVILY_API_KEY`, `ARIZE_API_KEY`, `ARIZE_SPACE_ID`) in the Vercel Project Settings, then deploy.

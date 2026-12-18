@@ -1,3 +1,3 @@
-import app from '../server/bundle/app.mjs';
+import app from '../backend/bundle/app.mjs';
 
 export default app;

@@ -21,7 +21,7 @@ import { uploadReferencedLocalMedia } from '../mediaHelper.ts';
 import { printSuccess, truncate, writeStdout } from '../output.ts';
 import { CliError, CliGlobalOptions, CmsClient, ParsedPostDocument } from '../types.ts';
 import { validatePostPayload } from '../validate.ts';
-import { CmsPostAdmin, CmsSectionType, Language, PostStatus, ThemeType } from '../../src/types/index.ts';
+import { CmsPostAdmin, CmsSectionType, Language, PostStatus, ThemeType } from '../../shared/types/index.ts';
 
 function parseSectionFlag(val?: string): CmsSectionType | undefined {
   if (!val) return undefined;

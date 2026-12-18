@@ -7,11 +7,11 @@ const pkg = JSON.parse(fs.readFileSync(path.resolve('package.json'), 'utf8'));
 const inlinePackages = new Set(['sanitize-html']);
 const externalDeps = Object.keys(pkg.dependencies || {}).filter((name) => !inlinePackages.has(name));
 
-const outFile = path.resolve('server/bundle/app.mjs');
+const outFile = path.resolve('backend/bundle/app.mjs');
 fs.mkdirSync(path.dirname(outFile), { recursive: true });
 
 await build({
-  entryPoints: [path.resolve('server/app.ts')],
+  entryPoints: [path.resolve('backend/app.ts')],
   bundle: true,
   platform: 'node',
   target: 'node24',

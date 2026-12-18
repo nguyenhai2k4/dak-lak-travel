@@ -10,21 +10,22 @@
     "daklak-cms": "cli/index.ts"
   },
   "scripts": {
-    "dev": "concurrently -n API,WEB -c green,cyan \"tsx watch server/index.ts\" \"vite\"",
+    "dev": "concurrently -n API,WEB -c green,cyan \"tsx watch backend/index.ts\" \"vite\"",
     "dev:web": "vite",
-    "dev:server": "tsx watch server/index.ts",
+    "dev:server": "tsx watch backend/index.ts",
     "cms": "tsx cli/index.ts",
-    "test": "tsx --test tests/*.test.ts",
-    "eval:ai": "tsx --test tests/ai-evals.test.ts",
+    "test": "tsx --test backend/tests/*.test.ts",
+    "eval:ai": "tsx --test backend/tests/ai-evals.test.ts",
     "build:api": "node scripts/build-api.mjs",
     "build": "tsc -b && vite build && npm run build:api",
-    "start": "NODE_ENV=production tsx server/index.ts",
+    "start": "NODE_ENV=production tsx backend/index.ts",
     "preview": "vite preview"
   },
   "dependencies": {
     "@arizeai/openinference-core": "^2.8.3",
     "@arizeai/openinference-semantic-conventions": "^2.17.0",
     "@fortawesome/fontawesome-free": "^7.3.1",
+    "@google/genai": "^3.6.1",
     "@langchain/core": "^1.4.2",
     "@langchain/google-genai": "^2.3.6",
     "@langchain/langgraph": "^1.7.5",

@@ -9,7 +9,7 @@ import {
   PostStatus,
   StoryMetaConfig,
   ThemeType,
-} from '../src/types/index.ts';
+} from '../shared/types/index.ts';
 
 export type TransportMode = 'auto' | 'http' | 'local';
 

@@ -6,11 +6,11 @@ import {
   PORT,
   ROOT_DIR,
   UPLOADS_DIR,
-} from '../server/config.ts';
-import { getDb } from '../server/db/database.ts';
-import { ensureSeedData } from '../server/db/seed.ts';
-import { AuthUser, createSession, deleteSession, verifyPassword } from '../server/services/core/auth.ts';
-import { isServiceError, ServiceError } from '../server/services/core/errors.ts';
+} from '../backend/config.ts';
+import { getDb } from '../backend/db/database.ts';
+import { ensureSeedData } from '../backend/db/seed.ts';
+import { AuthUser, createSession, deleteSession, verifyPassword } from '../backend/services/auth/authService.ts';
+import { isServiceError, ServiceError } from '../backend/utils/errors.ts';
 import {
   createAdminPost,
   deleteAdminPost,
@@ -25,14 +25,14 @@ import {
   saveCustomTranslation,
   submitAdminPost,
   updateAdminPost,
-} from '../server/services/cms/postsService.ts';
+} from '../backend/services/cms/postsService.ts';
 import {
   createUser,
   findAuthUserByEmail,
   findUserForLoginByEmail,
   listUsers,
   updateUser,
-} from '../server/services/cms/usersService.ts';
+} from '../backend/services/cms/usersService.ts';
 import {
   CmsPostAdmin,
   CmsPostPublic,
@@ -40,7 +40,7 @@ import {
   CmsUser,
   Language,
   PostStatus,
-} from '../src/types/index.ts';
+} from '../shared/types/index.ts';
 import {
   CliError,
   CliGlobalOptions,

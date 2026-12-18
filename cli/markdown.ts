@@ -1,10 +1,10 @@
-import { sanitizeRichHtml } from '../server/services/core/sanitize.ts';
+import { sanitizeRichHtml } from '../backend/utils/sanitize.ts';
 import {
   CmsPostAdmin,
   CmsSectionType,
   GlossaryItem,
   ThemeType,
-} from '../src/types/index.ts';
+} from '../shared/types/index.ts';
 import { ParsedPostDocument } from './types.ts';
 
 function normalizeNewlines(text: string): string {

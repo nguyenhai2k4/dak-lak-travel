@@ -2,7 +2,7 @@ import { getStringFlag } from '../args.ts';
 import { EDITORIAL_GUIDELINES, EDITORIAL_SCHEMA, resolveClient } from '../client.ts';
 import { printSuccess, truncate } from '../output.ts';
 import { CliError, CliGlobalOptions } from '../types.ts';
-import { CmsSectionType } from '../../src/types/index.ts';
+import { CmsSectionType } from '../../shared/types/index.ts';
 
 export async function handleStatusCommand(opts: CliGlobalOptions): Promise<void> {
   const client = await resolveClient(opts);
