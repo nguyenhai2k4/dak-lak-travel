@@ -167,7 +167,7 @@ dak-lak/
 │   ├── styles/                  # Global Tailwind CSS v4 styles & theme tokens
 │   ├── layouts/                 # PublicLayout and AdminLayout
 │   ├── components/              # Shared UI components (Header, Footer, RichTextEditor, etc.)
-│   ├── features/                # Feature modules: landing/, planner/, ai/
+│   ├── features/                # Feature modules: landing/, planner/, ai/, backpack/
 │   ├── pages/                   # HomePage, BlogPostPage, and admin/ portal pages
 │   ├── stores/                  # AppContext and AdminAuthContext providers
 │   ├── hooks/                   # Custom React hooks (useAppContext, useAdminAuth, useScrolled)

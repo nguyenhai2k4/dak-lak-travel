@@ -1,8 +1,13 @@
 import React from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { DesignSystemDrawer } from './components/DesignSystemDrawer';
 import { ToastNotification } from './components/ToastNotification';
+import { AiChatPopup } from './features/ai/AiChatPopup';
+import { FloatingBackpackFab } from './features/backpack/FloatingBackpackFab';
+import { TripBackpackDrawer } from './features/backpack/TripBackpackDrawer';
 import { EditorialModal } from './features/landing/EditorialModal';
+import { ItineraryCanvasModal } from './features/planner/ItineraryCanvasModal';
+import { useAppContext } from './hooks/useAppContext';
 import { AdminLayout } from './layouts/AdminLayout';
 import { PublicLayout } from './layouts/PublicLayout';
 import { BlogPostPage } from './pages/BlogPostPage';
@@ -12,6 +17,23 @@ import { AdminLoginPage } from './pages/admin/AdminLoginPage';
 import { AdminPostEditorPage } from './pages/admin/AdminPostEditorPage';
 import { AdminUsersPage } from './pages/admin/AdminUsersPage';
 import { AppProvider } from './stores/AppContext';
+
+const GlobalOverlays: React.FC = () => {
+  const { isSubmitted } = useAppContext();
+  const location = useLocation();
+  const isAdmin = location.pathname.startsWith('/admin');
+
+  return (
+    <>
+      {!isAdmin && <FloatingBackpackFab />}
+      {!isAdmin && <TripBackpackDrawer />}
+      {!isAdmin && isSubmitted && <ItineraryCanvasModal />}
+      {!isAdmin && isSubmitted && <AiChatPopup />}
+      <EditorialModal />
+      <DesignSystemDrawer />
+    </>
+  );
+};
 
 export const App: React.FC = () => {
   return (
@@ -31,8 +53,7 @@ export const App: React.FC = () => {
             <Route path="users" element={<AdminUsersPage />} />
           </Route>
         </Routes>
-        <EditorialModal />
-        <DesignSystemDrawer />
+        <GlobalOverlays />
       </AppProvider>
     </BrowserRouter>
   );

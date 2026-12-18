@@ -9,7 +9,7 @@ This document describes the modular organization of the **Khám Phá Đắk Lắ
   - `styles/` — Global styles and Tailwind theme tokens (`index.css`).
   - `layouts/` — Page shell layouts (`PublicLayout.tsx`, `AdminLayout.tsx`).
   - `components/` — Shared UI components (`Header`, `Footer`, `ToastNotification`, `DesignSystemDrawer`, `RichTextEditor`).
-  - `features/` — Feature-scoped UI modules (`landing/`, `planner/`, `ai/`).
+  - `features/` — Feature-scoped UI modules (`landing/`, `planner/`, `ai/`, `backpack/`).
   - `pages/` — Route-level pages (`HomePage`, `BlogPostPage`, `admin/*`).
   - `stores/` — React Context providers (`AppContext`, `AdminAuthContext`).
   - `hooks/` — Reusable React hooks (`useAppContext`, `useAdminAuth`, `useScrolled`).
